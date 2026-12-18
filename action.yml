@@ -1,0 +1,22 @@
+name: Arzen Deploy Guard Free
+description: Check .env.example for required keys, missing deployment files and tracked .env files in GitHub Actions.
+author: Arzen Automation
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  required-keys:
+    description: Comma-separated environment names expected in .env.example
+    default: ''
+  required-files:
+    description: Comma-separated paths relative to the repository root
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Check deployment files
+      shell: bash
+      env:
+        ARZEN_KEYS: ${{ inputs.required-keys }}
+        ARZEN_FILES: ${{ inputs.required-files }}
+      run: python3 -I "$GITHUB_ACTION_PATH/check.py"

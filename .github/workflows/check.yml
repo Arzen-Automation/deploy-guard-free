@@ -1,0 +1,23 @@
+name: Test Free
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: printf 'EXAMPLE_KEY=\n' > .env.example
+      - uses: ./
+        with:
+          required-keys: EXAMPLE_KEY
+          required-files: action.yml
+      - name: Exercise negative cases
+        run: |
+          if ARZEN_KEYS=MISSING python3 -I check.py; then exit 1; fi
+          if ARZEN_FILES=missing.txt python3 -I check.py; then exit 1; fi
+          touch .env
+          git add -f .env
+          if python3 -I check.py; then exit 1; fi
